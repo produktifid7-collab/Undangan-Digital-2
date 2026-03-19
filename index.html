@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undangan Pernikahan - Shopee Style Premium</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        /* CSS RESET & BASE */
+        body { 
+            background-color: #f5f5f5; 
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+            overflow-x: hidden; 
+        }
+
+        /* SHOPEE BRAND COLORS */
+        .shopee-orange { 
+            color: #ee4d2d; 
+        }
+        .bg-shopee { 
+            background-color: #ee4d2d; 
+        }
+
+        /* CARD STYLING */
+        .card { 
+            background: white; 
+            margin-bottom: 8px; 
+            padding: 15px; 
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        }
+        
+        /* LAYOUT SLIDE KOMENTAR (REAL-TIME) */
+        .slider-container { 
+            display: flex; 
+            overflow-x: auto; 
+            scroll-snap-type: x mandatory; 
+            gap: 15px; 
+            padding-bottom: 10px; 
+        }
+        .slider-container::-webkit-scrollbar { 
+            display: none; 
+        }
+        
+        .comment-page { 
+            min-width: 100%; 
+            scroll-snap-align: start; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 10px; 
+        }
+        
+        .comment-card { 
+            background: #fafafa; 
+            border: 1px solid #eee; 
+            border-radius: 4px; 
+            padding: 12px; 
+            word-wrap: break-word; 
+        }
+
+        /* GALLERY PRECISION (KOTAK RAPI) */
+        .gallery-img { 
+            aspect-ratio: 1 / 1; 
+            object-fit: cover; 
+            width: 100%; 
+            border-radius: 4px; 
+            border: 1px solid #f0f0f0;
+        }
+
+        /* TIMELINE LOVE STORY */
+        .timeline-item::before { 
+            content: ''; 
+            position: absolute; 
+            left: -21px; 
+            top: 5px; 
+            width: 10px; 
+            height: 10px; 
+            background-color: #ee4d2d; 
+            border-radius: 50%; 
+        }
+
+        /* FLOATING MUSIC BUTTON */
+        #music-btn { 
+            position: fixed; 
+            bottom: 85px; 
+            right: 20px; 
+            z-index: 99; 
+            width: 50px; 
+            height: 50px; 
+            border-radius: 50%; 
+            background: white; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+        }
+        
+        /* ANIMASI ROTASI MUSIK */
+        .rotate { 
+            animation: rotation 3s infinite linear; 
+        }
+        @keyframes rotation { 
+            from { transform: rotate(0deg); } 
+            to { transform: rotate(359deg); } 
+        }
+
+        /* ANIMASI FADE IN */
+        .animate-fade { 
+            animation: fadeIn 0.4s ease-in; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; } 
+            to { opacity: 1; } 
+        }
+    </style>
+</head>
+<body class="pb-24">
+
+    <audio id="weddingMusic" loop>
+        <source src="Kota ini.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="music-btn" onclick="toggleMusic()">
+        <i id="music-icon" class="fas fa-music shopee-orange text-xl"></i>
+    </div>
+
+    <div class="bg-shopee p-4 text-white text-center sticky top-0 z-40 shadow-md flex justify-between items-center">
+        <i class="fas fa-arrow-left"></i>
+        <h1 class="font-bold text-base">Wedding Mall Special Edition</h1>
+        <i class="fas fa-share-alt"></i>
+    </div>
+
+    <div class="card p-0">
+        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800" class="w-full h-72 object-cover">
+        <div class="p-4">
+            <div class="bg-shopee text-white text-[10px] inline-block px-2 py-1 rounded-sm mb-2 font-bold uppercase">
+                Pasti Sah
+            </div>
+            <p class="shopee-orange text-2xl font-bold">The Wedding of Budi & Shinta</p>
+            <p class="text-xs text-gray-500 mt-2 italic leading-relaxed">
+                "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri..."
+            </p>
+        </div>
+    </div>
+
+    <div class="card grid grid-cols-2 gap-6 py-8">
+        <div class="text-center border-r border-gray-100">
+            <div class="w-20 h-20 bg-gray-100 rounded-full mx-auto mb-3 overflow-hidden border-2 border-[#ee4d2d] shadow-sm">
+                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200" class="object-cover w-full h-full">
+            </div>
+            <p class="font-bold text-gray-800">Budi Santoso</p>
+            <p class="text-[10px] text-gray-400 mt-1 uppercase tracking-wider">Putra dari Bp. Ahmad & Ibu Siti</p>
+            <div class="mt-2 text-[#ee4d2d] text-xs"><i class="fab fa-instagram"></i> @budisantoso</div>
+        </div>
+        <div class="text-center">
+            <div class="w-20 h-20 bg-gray-100 rounded-full mx-auto mb-3 overflow-hidden border-2 border-[#ee4d2d] shadow-sm">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" class="object-cover w-full h-full">
+            </div>
+            <p class="font-bold text-gray-800">Shinta Amelia</p>
+            <p class="text-[10px] text-gray-400 mt-1 uppercase tracking-wider">Putri dari Bp. Slamet & Ibu Wahyu</p>
+            <div class="mt-2 text-[#ee4d2d] text-xs"><i class="fab fa-instagram"></i> @shintaamelia</div>
+        </div>
+    </div>
+
+    <div class="card text-center bg-orange-50 border border-orange-100">
+        <div class="flex items-center justify-center gap-2 mb-4">
+            <i class="fas fa-bolt shopee-orange text-2xl"></i>
+            <h3 class="font-bold italic text-xl text-gray-800 uppercase tracking-tighter">Flash Sale Pernikahan</h3>
+        </div>
+        <p class="text-[10px] font-bold mb-3 uppercase text-gray-500">Acara Akan Dimulai Dalam:</p>
+        <div class="flex justify-center items-center gap-3">
+            <div class="text-center">
+                <div class="bg-black text-white rounded px-3 py-2 font-bold text-xl" id="days">00</div>
+                <p class="text-[8px] mt-1 uppercase">Hari</p>
+            </div>
+            <span class="font-bold text-xl mb-5">:</span>
+            <div class="text-center">
+                <div class="bg-black text-white rounded px-3 py-2 font-bold text-xl" id="hours">00</div>
+                <p class="text-[8px] mt-1 uppercase">Jam</p>
+            </div>
+            <span class="font-bold text-xl mb-5">:</span>
+            <div class="text-center">
+                <div class="bg-black text-white rounded px-3 py-2 font-bold text-xl" id="minutes">00</div>
+                <p class="text-[8px] mt-1 uppercase">Menit</p>
+            </div>
+            <span class="font-bold text-xl mb-5">:</span>
+            <div class="text-center">
+                <div class="bg-black text-white rounded px-3 py-2 font-bold text-xl" id="seconds">00</div>
+                <p class="text-[8px] mt-1 uppercase">Detik</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 class="font-bold text-sm mb-4 border-b pb-3 uppercase tracking-widest text-gray-700">
+            <i class="fas fa-calendar-check shopee-orange mr-2"></i>Agenda Bahagia
+        </h3>
+        
+        <div class="mb-6 bg-gray-50 p-4 rounded-md border-l-4 border-[#ee4d2d] shadow-sm">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="font-extrabold text-sm shopee-orange uppercase tracking-wider">Akad Nikah</p>
+                    <p class="text-xs font-bold text-gray-800 mt-2">Minggu, 20 Desember 2026</p>
+                    <p class="text-xs text-gray-600 mt-1">Pukul 08.00 - 10.00 WIB</p>
+                </div>
+                <i class="fas fa-ring text-gray-200 text-3xl"></i>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-3 border-t pt-2 italic">
+                <i class="fas fa-map-marker-alt mr-1"></i> Masjid Agung Al-Falah, Jakarta
+            </p>
+            <a href="https://maps.google.com" target="_blank" class="inline-block mt-3 bg-white border border-[#ee4d2d] text-[#ee4d2d] px-4 py-1.5 rounded-sm text-[10px] font-bold hover:bg-orange-50 transition-all">
+                <i class="fas fa-directions mr-1"></i> PETUNJUK LOKASI AKAD
+            </a>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded-md border-l-4 border-blue-500 shadow-sm">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="font-extrabold text-sm text-blue-500 uppercase tracking-wider">Resepsi Pernikahan</p>
+                    <p class="text-xs font-bold text-gray-800 mt-2">Minggu, 20 Desember 2026</p>
+                    <p class="text-xs text-gray-600 mt-1">Pukul 11.00 - 15.00 WIB</p>
+                </div>
+                <i class="fas fa-utensils text-gray-200 text-3xl"></i>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-3 border-t pt-2 italic">
+                <i class="fas fa-map-marker-alt mr-1"></i> Gedung Serbaguna Indah, Jakarta Pusat
+            </p>
+            <a href="https://maps.google.com" target="_blank" class="inline-block mt-3 bg-white border border-blue-500 text-blue-500 px-4 py-1.5 rounded-sm text-[10px] font-bold hover:bg-blue-50 transition-all">
+                <i class="fas fa-directions mr-1"></i> PETUNJUK LOKASI RESEPSI
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-sm uppercase tracking-wider text-gray-700">Penilaian Produk (Galeri)</h3>
+            <span class="text-[10px] text-gray-400">Lihat Semua <i class="fas fa-chevron-right ml-1"></i></span>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+            <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=400" class="gallery-img">
+            <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=400" class="gallery-img">
+            <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=400" class="gallery-img">
+            <img src="https://images.unsplash.com/photo-1509927083803-4bd519298ac4?w=400" class="gallery-img">
+            <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=400" class="gallery-img">
+            <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=400" class="gallery-img">
+            <img src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=400" class="gallery-img">
+            <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?w=400" class="gallery-img">
+        </div>
+    </div>
+
+    <div class="mb-4 space-y-2 px-2">
+        <div class="bg-white p-4 rounded shadow-sm flex justify-between items-center cursor-pointer active:bg-gray-50 transition-colors" onclick="toggleStoryModal()">
+            <div class="flex items-center gap-4 text-gray-700 font-semibold text-sm">
+                <i class="fas fa-heart shopee-orange text-xl w-6"></i>
+                <span>Kisah Cinta (Love Story)</span>
+            </div>
+            <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+        </div>
+        
+        <div class="bg-white p-4 rounded shadow-sm flex justify-between items-center cursor-pointer active:bg-gray-50 transition-colors" onclick="toggleGiftModal()">
+            <div class="flex items-center gap-4 text-gray-700 font-semibold text-sm">
+                <i class="fas fa-gift shopee-orange text-xl w-6"></i>
+                <span>Kirim Hadiah Digital</span>
+            </div>
+            <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 class="font-bold text-sm mb-4 uppercase tracking-wider text-gray-700">Ulasan Tamu (Ucapan)</h3>
+        
+        <div class="flex gap-2 mb-6">
+            <div class="bg-orange-50 shopee-orange px-4 py-1.5 border border-orange-200 rounded-full text-[10px] font-extrabold">
+                HADIR (<span id="countHadir">0</span>)
+            </div>
+            <div class="bg-gray-50 text-gray-500 px-4 py-1.5 border border-gray-200 rounded-full text-[10px] font-extrabold">
+                TIDAK HADIR (<span id="countTidak">0</span>)
+            </div>
+        </div>
+
+        <div id="commentContainer" class="slider-container mb-6">
+            </div>
+
+        <div class="border-t border-dashed border-gray-200 pt-6 space-y-4">
+            <div>
+                <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Nama Tamu</label>
+                <input type="text" id="namaTamu" placeholder="Contoh: Andi Wijaya" class="w-full border border-gray-200 p-3 text-sm rounded bg-gray-50 focus:bg-white focus:border-orange-500 transition-all outline-none">
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Konfirmasi</label>
+                    <select id="statusKehadiran" class="w-full border border-gray-200 p-3 text-sm rounded bg-gray-50 outline-none">
+                        <option value="Hadir">Saya Akan Hadir</option>
+                        <option value="Tidak Hadir">Mohon Maaf, Absen</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Jumlah Orang</label>
+                    <input type="number" id="jumlahTamu" placeholder="1" min="1" class="w-full border border-gray-200 p-3 text-sm rounded bg-gray-50 outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Ucapan & Doa</label>
+                <textarea id="pesanTamu" placeholder="Tuliskan pesan manis Anda di sini..." class="w-full border border-gray-200 p-3 text-sm rounded bg-gray-50 h-24 outline-none focus:bg-white focus:border-orange-500 transition-all"></textarea>
+            </div>
+            
+            <button onclick="submitKomentar()" class="w-full bg-shopee text-white py-4 rounded font-extrabold text-sm shadow-md hover:bg-orange-700 active:scale-95 transition-all uppercase tracking-widest">
+                Kirim Ucapan Sekarang
+            </button>
+        </div>
+    </div>
+
+    <div id="storyModal" class="fixed inset-0 bg-black/70 z-50 hidden flex justify-center items-center p-6 animate-fade backdrop-blur-sm">
+        <div class="bg-white w-full max-w-sm rounded-lg overflow-hidden shadow-2xl relative max-h-[80vh] flex flex-col">
+            <div class="bg-gray-50 p-4 flex justify-between items-center border-b">
+                <h3 class="font-bold text-gray-800 uppercase text-xs tracking-widest">Our Love Story</h3>
+                <i class="fas fa-times text-gray-400 cursor-pointer text-xl" onclick="toggleStoryModal()"></i>
+            </div>
+            <div class="p-6 overflow-y-auto">
+                <div class="border-l-2 border-orange-200 ml-3 pl-8 py-2 space-y-10 relative text-sm">
+                    <div class="timeline-item relative">
+                        <h4 class="font-extrabold shopee-orange text-xs uppercase">Awal Bertemu (2022)</h4>
+                        <p class="text-gray-500 text-[11px] mt-2 leading-relaxed">Berawal dari pertemuan singkat di sebuah project digital, benih cinta mulai tumbuh.</p>
+                    </div>
+                    <div class="timeline-item relative">
+                        <h4 class="font-extrabold shopee-orange text-xs uppercase">Lamaran (2025)</h4>
+                        <p class="text-gray-500 text-[11px] mt-2 leading-relaxed">Kami memutuskan untuk melangkah ke jenjang yang lebih serius di hadapan keluarga.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="giftModal" class="fixed inset-0 bg-black/70 z-50 hidden flex justify-center items-center p-6 animate-fade backdrop-blur-sm">
+        <div class="bg-white w-full max-w-sm rounded-lg overflow-hidden shadow-2xl relative">
+            <div class="bg-gray-50 p-4 flex justify-between items-center border-b">
+                <h3 class="font-bold text-gray-800 uppercase text-xs tracking-widest">Wedding Gift</h3>
+                <i class="fas fa-times text-gray-400 cursor-pointer text-xl" onclick="toggleGiftModal()"></i>
+            </div>
+            <div class="p-6 space-y-6">
+                <div class="border border-dashed border-orange-200 rounded-lg p-5 text-center bg-orange-50/30">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/Bank_Central_Asia.svg" class="h-5 mx-auto mb-4">
+                    <p class="font-mono font-bold text-2xl tracking-tighter text-gray-800">123 456 7890</p>
+                    <p class="text-[10px] text-gray-400 mt-1 uppercase font-bold tracking-widest">A/N Budi Santoso</p>
+                    <button class="mt-4 text-[9px] bg-white border border-orange-200 px-3 py-1 rounded-full shopee-orange font-bold uppercase">Salin No. Rekening</button>
+                </div>
+                <div class="p-4 bg-gray-50 rounded text-center">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold mb-2">Alamat Pengiriman Kado</p>
+                    <p class="text-xs text-gray-600 leading-relaxed">Jl. Melati No. 123, Tebet, Jakarta Selatan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 flex items-center shadow-[0_-5px_15px_rgba(0,0,0,0.05)] z-40">
+        <div class="w-1/5 py-3 flex flex-col items-center justify-center text-gray-400 border-r border-gray-50">
+            <i class="fas fa-store text-xl"></i>
+            <span class="text-[8px] mt-1 font-bold uppercase">Toko</span>
+        </div>
+            <a href="https://wa.me/6287873667982?text=Halo%20Admin,%20saya%20ingin%20tanya%20terkait%20undangan%20ini" target="_blank" class="w-1/5 py-3 flex flex-col items-center justify-center text-gray-400 active:bg-gray-100 transition-colors">
+            <i class="fas fa-comment-dots text-xl"></i>
+            <span class="text-[8px] mt-1 font-bold uppercase">Chat</span>
+            </a>
+        <div class="w-3/5">
+            <button class="w-full h-full bg-shopee text-white text-sm font-black py-5 uppercase tracking-widest shadow-inner">
+            By: Produktif Id
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* 1. KONFIGURASI FIREBASE */
+        const firebaseConfig = {
+            apiKey: "AIzaSyDzNrWDc73BRSppxCcSC2NxQ260AOQOVmk",
+            authDomain: "undangan-digital-4721a.firebaseapp.com",
+            databaseURL: "https://undangan-digital-4721a-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "undangan-digital-4721a",
+            storageBucket: "undangan-digital-4721a.firebasestorage.app",
+            messagingSenderId: "421794696809",
+            appId: "1:421794696809:web:15b526b87838cf0cf21cf8",
+            measurementId: "G-BCL8X0HT2F"
+        };
+        
+        // Inisialisasi Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        /* 2. LOGIKA MUSIK */
+        const audio = document.getElementById("weddingMusic");
+        const musicBtn = document.getElementById("music-btn");
+        const musicIcon = document.getElementById("music-icon");
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                musicBtn.classList.remove("rotate");
+                musicIcon.classList.replace("fa-pause", "fa-music");
+            } else {
+                audio.play();
+                musicBtn.classList.add("rotate");
+                musicIcon.classList.replace("fa-music", "fa-pause");
+            }
+            isPlaying = !isPlaying;
+        }
+
+        /* 3. LOGIKA COUNTDOWN TIMER */
+        const weddingDate = new Date("Dec 20, 2026 09:00:00").getTime();
+        
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+
+            if (distance < 0) return;
+
+            const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = d < 10 ? "0" + d : d;
+            document.getElementById("hours").innerText = h < 10 ? "0" + h : h;
+            document.getElementById("minutes").innerText = m < 10 ? "0" + m : m;
+            document.getElementById("seconds").innerText = s < 10 ? "0" + s : s;
+        }
+        
+        setInterval(updateCountdown, 1000);
+
+        /* 4. LOGIKA MODAL POPUP */
+        function toggleStoryModal() {
+            document.getElementById('storyModal').classList.toggle('hidden');
+        }
+
+        function toggleGiftModal() {
+            document.getElementById('giftModal').classList.toggle('hidden');
+        }
+
+        /* 5. LOGIKA FIREBASE (SUBMIT & RENDER) */
+        function submitKomentar() {
+            const n = document.getElementById('namaTamu').value;
+            const s = document.getElementById('statusKehadiran').value;
+            const j = document.getElementById('jumlahTamu').value || 1;
+            const p = document.getElementById('pesanTamu').value;
+
+            if(!n || !p) {
+                alert("Mohon isi Nama dan Ucapan Anda!");
+                return;
+            }
+
+            // Push ke Firebase Realtime Database
+            database.ref('comments').push({
+                nama: n,
+                status: s,
+                jumlah: j,
+                pesan: p,
+                waktu: new Date().toLocaleString('id-ID', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }),
+                timestamp: Date.now()
+            });
+
+            // Bersihkan Form
+            document.getElementById('namaTamu').value = '';
+            document.getElementById('pesanTamu').value = '';
+            document.getElementById('jumlahTamu').value = '';
+            alert("Ucapan berhasil terkirim!");
+        }
+
+        // Ambil Data dari Firebase secara Real-time
+        database.ref('comments').orderByChild('timestamp').on('value', (snapshot) => {
+            const container = document.getElementById('commentContainer');
+            container.innerHTML = '';
+            
+            const comments = [];
+            let totalHadir = 0;
+            let totalTidak = 0;
+
+            snapshot.forEach(child => {
+                const val = child.val();
+                comments.unshift(val); // Terbaru di atas
+                
+                if(val.status === "Hadir") {
+                    totalHadir += parseInt(val.jumlah || 1);
+                } else {
+                    totalTidak += 1;
+                }
+            });
+
+            // Update Counter
+            document.getElementById('countHadir').innerText = totalHadir;
+            document.getElementById('countTidak').innerText = totalTidak;
+
+            // Render ke UI dalam format Page (5 item per page)
+            for (let i = 0; i < comments.length; i += 5) {
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'comment-page';
+                
+                comments.slice(i, i + 5).forEach(c => {
+                    const badgeColor = c.status === "Hadir" ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600";
+                    
+                    pageDiv.innerHTML += `
+                        <div class="comment-card shadow-sm animate-fade">
+                            <div class="flex justify-between items-start">
+                                <span class="font-black text-xs text-gray-800">${c.nama}</span>
+                                <span class="text-[8px] text-gray-400 uppercase font-bold">${c.waktu}</span>
+                            </div>
+                            <div class="mt-2 flex items-center gap-2">
+                                <span class="${badgeColor} text-[8px] px-2 py-0.5 rounded-full font-black uppercase">${c.status}</span>
+                                ${c.status === 'Hadir' ? `<span class="text-[8px] text-gray-400 font-bold"><i class="fas fa-users mr-1"></i>${c.jumlah} Org</span>` : ''}
+                            </div>
+                            <p class="text-[11px] text-gray-600 mt-3 leading-relaxed border-t border-gray-50 pt-2">${c.pesan}</p>
+                        </div>`;
+                });
+                container.appendChild(pageDiv);
+            }
+        });
+    </script>
+</body>
+</html>
